@@ -1,4 +1,4 @@
-{% set version = "4.15.2" %}
+{% set version = "5.0.0" %}
 
 package:
   name: gmsh-packages
@@ -6,7 +6,7 @@ package:
 
 source:
   url: https://gmsh.info/src/gmsh-{{ version }}-source.tgz
-  sha256: be3f66f225d27ba9fa014f07e83169285da8a051b0e8ab7103d88066b39bdd3e
+  sha256: 53c52947240ef56edd82ca568f82345a0b4b7814e6090bb473233dab32b56851
   patches:
     - patches/fltk_nominmax.patch
     - patches/cxx17_for_occt.patch
@@ -14,7 +14,7 @@ source:
     - patches/mpeg_encode_minmax_cxx17.patch
 
 build:
-  number: 13
+  number: 0
 
 outputs:
   - name: gmsh
@@ -75,7 +75,8 @@ outputs:
       commands:
         - gmsh -help
         # gmsh -help passes wherever Visual Studio's libomp140.x86_64.dll is installed
-        - python -c "import os, sys, pefile; pe = pefile.PE(os.path.join(sys.prefix, 'Library', 'bin', 'gmsh.dll')); dlls = {e.dll.decode().lower() for e in pe.DIRECTORY_ENTRY_IMPORT}; print(sorted(dlls)); assert '{{ 'libiomp5md.dll' if openmp_impl == 'intel' else 'libomp.dll' }}' in dlls; assert 'libomp140.x86_64.dll' not in dlls; assert 'vcomp140.dll' not in dlls"  # [win]
+        - python -c "import os, sys, pefile; pe = pefile.PE(os.path.join(sys.prefix, 'Library', 'bin', 'gmsh.dll')); dlls = {e.dll.decode().lower() for e in pe.DIRECTORY_ENTRY_IMPORT}; print(sorted(dlls)); assert '{{ 'libiomp5md.dll' if openmp_impl == 'intel' else 'libomp.dll' }}' in dlls; assert 'libomp140.x86_64.dll'
+          not in dlls; assert 'vcomp140.dll' not in dlls"                                                                                                                                                                                                                                                                                                                         # [win]
         - test "$(gmsh --version 2>&1)" == "{{ version }}"   # [unix]
 
   - name: python-gmsh
